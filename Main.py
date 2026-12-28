@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+import sqlite3
+from fastapi import FastAPI, HTTPException
+
 
 
 app = FastAPI()
@@ -23,14 +26,48 @@ class Lead(BaseModel):
     phone: str
     message: str
 
-leads = []
 
 @app.post("/leads")
 def add_lead(lead: Lead):
-    leads.append(lead)
-    return {"saved": lead, "total": len(leads)}
+    run_sql("""
+        INSERT INTO leads (name, email, phone, message)
+        VALUES (?, ?, ?, ?)
+    """, (lead.name, lead.email, lead.phone, lead.message))
+    return {"saved": lead}
 
 @app.get("/leads")
 def list_leads():
-    return leads
+    return run_sql("SELECT * FROM leads")
 
+def run_sql(sql, values=()):
+    db = sqlite3.connect("leads.db")
+    db.row_factory = sqlite3.Row
+    rows = db.execute(sql, values).fetchall()
+    db.commit()
+    db.close()
+    return [dict(row) for row in rows]
+
+run_sql("""
+CREATE TABLE IF NOT EXISTS leads (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    message TEXT NOT NULL
+)
+""")
+
+
+@app.get("/leads/{lead_id}")
+def get_lead(lead_id: int):
+    rows = run_sql("SELECT * FROM leads where id = ?", (lead_id,))
+    if not rows:
+        raise HTTPException(status_code=404, detail="lead not found")
+    return rows[0]
+
+
+@app.delete("/leads/lead_id") # trigger
+def delete_lead(lead_id: int):  # what i need for it to work
+    get_lead(lead_id) # check the leads exist
+    run_sql("DELETE FROM leads where id = ?", (lead_id,))  # delete it from db
+    return {"deleted": lead_id}   # say what was deleted
