@@ -2,18 +2,34 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 from database import run_sql
+import os
+import httpx
+
 
 
 load_dotenv()
 client = genai.Client()
 
-def save_lead(name: str, email:str, phone:str, message:str):
+def save_lead(name: str, email: str, phone: str, message: str):
     """Saves a lead to the database."""
     print("save_lead was called:", name, email, phone, message)
+
+    # 1. save to the database
     run_sql(
-        "INSERT INTO leads(name,email,phone,message) VALUES(?,?,?,?)",
-        (name, email, phone, message)
+        "INSERT INTO leads (name, email, phone, message) VALUES (?, ?, ?, ?)",
+        (name, email, phone, message),
     )
+
+    # 2. then tell n8n
+    try:
+        httpx.post(
+            os.environ["N8N_WEBHOOK_URL"],
+            json={"name": name, "email": email, "phone": phone, "message": message},
+            timeout=10,
+        ).raise_for_status()
+    except (httpx.HTTPError, KeyError) as error:
+        print("n8n alert failed:", error)
+
     return {"status": "saved"}
 
 
