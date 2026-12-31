@@ -1,5 +1,4 @@
 from pathlib import Path
-
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
