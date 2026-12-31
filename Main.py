@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 
 
 
+
 app = FastAPI()
 
 @app.get("/")
@@ -26,6 +27,8 @@ class Lead(BaseModel):
     phone: str
     message: str
 
+class MessageUpdate(BaseModel):
+    message: str
 
 @app.post("/leads")
 def add_lead(lead: Lead):
@@ -56,6 +59,9 @@ CREATE TABLE IF NOT EXISTS leads (
     message TEXT NOT NULL
 )
 """)
+@app.get("/leads/search")
+def search_leads(name: str):
+    return run_sql("SELECT * FROM leads WHERE name LIKE ?", (f"%{name}%",))
 
 
 @app.get("/leads/{lead_id}")
@@ -66,8 +72,23 @@ def get_lead(lead_id: int):
     return rows[0]
 
 
-@app.delete("/leads/lead_id") # trigger
+@app.delete("/leads/{lead_id}") # trigger
 def delete_lead(lead_id: int):  # what i need for it to work
     get_lead(lead_id) # check the leads exist
     run_sql("DELETE FROM leads where id = ?", (lead_id,))  # delete it from db
     return {"deleted": lead_id}   # say what was deleted
+
+
+
+@app.patch("/leads/{lead_id}")
+def update_message(lead_id: int, update: MessageUpdate):
+  get_lead(lead_id)   # check if the lead exists
+  run_sql("UPDATE leads SET message = ? WHERE id = ?", (update.message, lead_id))     # change its message in databaase
+  return get_lead(lead_id)   # return the updated lead
+
+
+     
+   
+     
+ 
+
