@@ -40,17 +40,6 @@ async def protect_admin(request: Request, call_next):
 
     return Response("Login required", status_code=401,
                     headers={"WWW-Authenticate": "Basic"})
-# Create the leads table if it does not already exist.
-run_sql("""
-    CREATE TABLE IF NOT EXISTS leads (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        message TEXT NOT NULL
-    )
-""")
-
 
 class Lead(BaseModel):
     name: str
@@ -122,7 +111,7 @@ def list_leads(request: Request):
 @app.get("/leads/search", response_class=HTMLResponse)
 def search_leads(request: Request, name: str = ""):
     leads = run_sql(
-        "SELECT * FROM leads WHERE name LIKE ? ORDER BY id DESC",
+        "SELECT * FROM leads WHERE name ILIKE ? ORDER BY id DESC",
         (f"%{name.strip()}%",),
     )
     return templates.TemplateResponse(

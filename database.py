@@ -1,49 +1,77 @@
-import sqlite3
+
+import os
+import psycopg
+from psycopg.rows import dict_row
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is missing from .env")
 
 
 def run_sql(sql, values=()):
-    db = sqlite3.connect("leads.db")
-    db.row_factory = sqlite3.Row
-    rows = db.execute(sql, values).fetchall()
-    db.commit()
-    db.close()
-    return [dict(row) for row in rows]
+    """Execute SQL against Neon PostgreSQL and return rows when available."""
+
+    # Convert SQLite-style placeholders to PostgreSQL placeholders
+    sql = sql.replace("?", "%s")
+
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as db:
+        with db.cursor() as cursor:
+            cursor.execute(sql, values)
+
+            if cursor.description:
+                return cursor.fetchall()
+
+            return []
+
 
 def save_chat(chat_id, role, content):
     run_sql(
         """
-INSERT INTO conversation_history (chat_id, role, content)
-        VALUES (?, ?, ?)
+        INSERT INTO conversation_history (chat_id, role, content)
+        VALUES (%s, %s, %s)
         """,
         (chat_id, role, content),
     )
+
 
 def get_chat_history(chat_id, limit=20):
     return run_sql(
         """
         SELECT role, content
         FROM conversation_history
-        WHERE chat_id = ?
+        WHERE chat_id = %s
         ORDER BY id DESC
-        LIMIT ?
+        LIMIT %s
         """,
-        (chat_id, limit)
+        (chat_id, limit),
     )[::-1]
 
-run_sql(
-    """
-CREATE TABLE IF NOT EXISTS conversation_history (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    chat_id TEXT NOT NULL,
-    role TEXT NOT NULL,
-    content TEXT NOT NULL
-)
-"""
-)
 
-# Create an index for faster chat history searches
+# Create database tables if they don't exist
 run_sql("""
-CREATE INDEX IF NOT EXISTS idx_chat_history
-ON conversation_history(chat_id)
+    CREATE TABLE IF NOT EXISTS leads (
+        id BIGSERIAL PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        message TEXT NOT NULL
+    )
 """)
- 
+
+run_sql("""
+    CREATE TABLE IF NOT EXISTS conversation_history (
+        id BIGSERIAL PRIMARY KEY,
+        chat_id TEXT NOT NULL,
+        role TEXT NOT NULL,
+        content TEXT NOT NULL
+    )
+""")
+
+run_sql("""
+    CREATE INDEX IF NOT EXISTS idx_chat_history
+    ON conversation_history(chat_id)
+""")
