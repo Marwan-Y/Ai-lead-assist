@@ -1,9 +1,9 @@
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
-from database import run_sql
 import os
 import httpx
+from database import run_sql, get_chat_history
 
 
 
@@ -37,16 +37,51 @@ RULES = """You are the assistant for Marwan Auto Parts, a car parts shop.
 Reply briefly and politely. Never invent prices or stock.
 If you don't know, say a team member will follow up, When a customer gives their name and phone number and email, save them with save_lead.."""
 
-def ask_ai(message):
+def ask_ai(message, chat_id):
     try:
-        response = client.models.generate_content(
-            model = "gemini-3.5-flash-lite",
-            contents = message,
-            config = types.GenerateContentConfig(system_instruction=RULES, tools = [save_lead]),
+        # 1. get previous conversation history
+        history = get_chat_history(chat_id)
+
+        # 2. convert history to gemini messages format
+        contents = []
+
+        for item in history:
+            contents.append(
+                types.Content(
+                    role = item["role"],
+                    parts = [types.Part.from_text(text=item["content"])]
+                )
+            )
+
+        # 3. add the new message to the contents
+        contents.append(
+            types.Content(
+                role = "user",
+                parts = [types.Part.from_text(text=message)]
+            )
         )
-        return response.text
+
+        # 4. call the gemini API
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=contents,
+            config = types.GenerateContentConfig(
+                system_instruction = RULES,
+                tools = [save_lead]
+            ),
+        )
+
+        reply = response.text
+
+        # 5. save the new message and the reply to the database
+        from database import save_chat
+        save_chat(chat_id, "user", message)
+        save_chat(chat_id, "assistant", reply)
+
+        return reply
     except errors.APIError:
-        return "Sorry, I'm busy right now, A team member will follow up with you soon."
+        return "Sorry, I'm busy right now. A team member will follow up with you soon."
+    
 
 
 if __name__ == "__main__":
