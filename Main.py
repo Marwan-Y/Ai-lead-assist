@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import sqlite3
 from fastapi import FastAPI, HTTPException
+from ai import ask_ai
 
 
 
@@ -87,8 +88,17 @@ def update_message(lead_id: int, update: MessageUpdate):
   return get_lead(lead_id)   # return the updated lead
 
 
-     
-   
+class ChatMessage(BaseModel):
+    message: str
+
+
+@app.post("/chat")
+def chat(chat_message: ChatMessage):
+    reply = ask_ai(chat_message.message)
+    return {"reply": reply}
+
+
+    
      
  
 
