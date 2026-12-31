@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-import sqlite3
 from fastapi import FastAPI, HTTPException
 from ai import ask_ai
+from database import run_sql
+
 
 
 
@@ -43,13 +44,6 @@ def add_lead(lead: Lead):
 def list_leads():
     return run_sql("SELECT * FROM leads")
 
-def run_sql(sql, values=()):
-    db = sqlite3.connect("leads.db")
-    db.row_factory = sqlite3.Row
-    rows = db.execute(sql, values).fetchall()
-    db.commit()
-    db.close()
-    return [dict(row) for row in rows]
 
 run_sql("""
 CREATE TABLE IF NOT EXISTS leads (
