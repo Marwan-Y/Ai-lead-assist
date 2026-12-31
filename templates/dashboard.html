@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Overview | AI Leads Assistant{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">WORKSPACE</p>
+        <h1>Overview</h1>
+        <p class="muted">A quick look at your lead activity.</p>
+    </div>
+    <a class="button button-primary" href="/leads">View all leads <span>→</span></a>
+</div>
+
+<div class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-top"><span>Total leads</span><span class="stat-icon blue">▤</span></div>
+        <div class="stat-number">{{ total_leads }}</div>
+        <div class="stat-foot">All leads saved in your database</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>Latest lead</span><span class="stat-icon violet">✦</span></div>
+        <div class="stat-number stat-text">{% if latest_lead %}#{{ latest_lead.id }}{% else %}—{% endif %}</div>
+        <div class="stat-foot">{% if latest_lead %}{{ latest_lead.name }}{% else %}No leads received yet{% endif %}</div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span>Service status</span><span class="stat-icon green">✓</span></div>
+        <div class="stat-number stat-text">Running</div>
+        <div class="stat-foot">FastAPI application is responding</div>
+    </article>
+</div>
+
+<div class="section-heading">
+    <div>
+        <h2>Recent leads</h2>
+        <p class="muted">The five most recently added leads.</p>
+    </div>
+    <a class="text-link" href="/leads">See all leads →</a>
+</div>
+
+<div class="panel table-panel">
+    {% if recent_leads %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Lead</th><th>Email</th><th>Phone</th><th>Message</th><th></th></tr></thead>
+            <tbody>
+            {% for lead in recent_leads %}
+                <tr>
+                    <td><a class="lead-name" href="/leads/{{ lead.id }}">{{ lead.name }}</a><span class="sub-cell">ID #{{ lead.id }}</span></td>
+                    <td>{{ lead.email }}</td>
+                    <td>{{ lead.phone }}</td>
+                    <td class="message-cell">{{ lead.message }}</td>
+                    <td><a class="row-action" href="/leads/{{ lead.id }}">Details →</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state"><span class="empty-icon">▤</span><h3>No leads yet</h3><p>When a lead is saved, it will appear here.</p><a class="button button-secondary" href="/docs">Explore API docs</a></div>
+    {% endif %}
+</div>
+{% endblock %}

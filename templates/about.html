@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}About | AI Leads Assistant{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">INFORMATION</p>
+        <h1>About the assistant</h1>
+        <p class="muted">What this project does and how its parts work together.</p>
+    </div>
+</div>
+<div class="about-card panel">
+    <div class="about-hero-icon">✦</div>
+    <h2>AI Leads Assistant</h2>
+    <p class="about-description">An AI-powered customer assistant designed to answer customer inquiries, provide helpful information, and capture potential leads.</p>
+    <div class="feature-grid">
+        <div class="feature-item"><span>✧</span><strong>AI customer support</strong><p>Responds to customer messages using Gemini.</p></div>
+        <div class="feature-item"><span>▤</span><strong>Lead management</strong><p>Stores customer details in a SQLite database.</p></div>
+        <div class="feature-item"><span>↗</span><strong>Notifications</strong><p>Can send new-lead notifications through your n8n workflow.</p></div>
+    </div>
+    <p class="about-footer">Built with FastAPI, Python, SQLite and Gemini.</p>
+</div>
+{% endblock %}

@@ -18,7 +18,7 @@ INSERT INTO conversation_history (chat_id, role, content)
         (chat_id, role, content),
     )
 
-def get_chat_history(chat_id, limit=10):
+def get_chat_history(chat_id, limit=20):
     return run_sql(
         """
         SELECT role, content

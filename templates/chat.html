@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marwan Auto Parts | Customer Support</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f3ee;
+            color: #172536;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 76px;
+            background: #14283d;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: bold;
+            letter-spacing: .3px;
+        }
+
+        .brand span {
+            color: #f49a38;
+        }
+
+        .status {
+            font-size: 13px;
+            color: #d4e4d8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #62c98a;
+            border-radius: 50%;
+        }
+
+        main {
+            width: 100%;
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .welcome-label {
+            color: #d77d22;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .welcome h1 {
+            font-size: 34px;
+            margin-bottom: 12px;
+            color: #14283d;
+        }
+
+        .welcome p {
+            color: #75808b;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .chat-container {
+            background: white;
+            border: 1px solid #e8e5df;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(20, 40, 61, .06);
+            display: flex;
+            flex-direction: column;
+            min-height: 440px;
+            flex: 1;
+        }
+
+        .chat-header {
+            padding: 17px 22px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .assistant-icon {
+            width: 39px;
+            height: 39px;
+            background: #14283d;
+            color: #f49a38;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .assistant-info strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .assistant-info small {
+            color: #89929c;
+            font-size: 12px;
+        }
+
+        #messages {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+            flex: 1;
+            overflow-y: auto;
+            min-height: 300px;
+        }
+
+        .message {
+            max-width: 78%;
+            padding: 13px 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .assistant-message {
+            align-self: flex-start;
+            background: #f1f3f5;
+            color: #263747;
+            border-bottom-left-radius: 3px;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: #14283d;
+            color: white;
+            border-bottom-right-radius: 3px;
+        }
+
+        .typing {
+            color: #929ba4;
+            font-size: 13px;
+            padding: 0 24px 12px;
+            display: none;
+        }
+
+        .input-area {
+            border-top: 1px solid #eee;
+            padding: 17px;
+            display: flex;
+            gap: 12px;
+            background: #fff;
+        }
+
+        #messageInput {
+            flex: 1;
+            border: 1px solid #e2e5e8;
+            background: #fafafa;
+            padding: 14px 16px;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            min-width: 0;
+        }
+
+        #messageInput:focus {
+            border-color: #f49a38;
+        }
+
+        #sendButton {
+            background: #ed8c2e;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 0 23px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        #sendButton:hover {
+            background: #d8791e;
+        }
+
+        #sendButton:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #929ba4;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 0 20px;
+            }
+
+            main {
+                margin: 25px auto;
+            }
+
+            .welcome h1 {
+                font-size: 27px;
+            }
+
+            .chat-container {
+                min-height: 420px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            #messages {
+                padding: 17px;
+            }
+
+            #sendButton {
+                padding: 0 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">MARWAN <span>AUTO PARTS</span></div>
+
+    <div class="status">
+        <span class="status-dot"></span>
+        Online assistance
+    </div>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <div class="welcome-label">Customer Support</div>
+        <h1>How can we help you?</h1>
+        <p>
+            Looking for a car part or need some assistance?
+            Our virtual assistant is here to help.
+        </p>
+    </section>
+
+    <section class="chat-container">
+
+        <div class="chat-header">
+            <div class="assistant-icon">M</div>
+
+            <div class="assistant-info">
+                <strong>Marwan Support Assistant</strong>
+                <small>Here to help with your inquiries</small>
+            </div>
+        </div>
+
+        <div id="messages">
+            <div class="message assistant-message">
+                Hello! Welcome to Marwan Auto Parts.
+
+                How can I help you today?
+            </div>
+        </div>
+
+        <div class="typing" id="typing">
+            Assistant is preparing a response...
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Type your message here..."
+                autocomplete="off"
+            >
+
+            <button id="sendButton" onclick="sendMessage()">
+                Send
+            </button>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Marwan Auto Parts. All rights reserved.
+</footer>
+
+<script>
+    // Give each browser its own conversation ID.
+    let chatId = localStorage.getItem("marwan_chat_id");
+
+    if (!chatId) {
+        chatId = crypto.randomUUID();
+        localStorage.setItem("marwan_chat_id", chatId);
+    }
+
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+    const typing = document.getElementById("typing");
+
+    function addMessage(text, sender) {
+        const message = document.createElement("div");
+
+        message.classList.add("message");
+        message.classList.add(
+            sender === "user"
+                ? "user-message"
+                : "assistant-message"
+        );
+
+        message.textContent = text;
+        messages.appendChild(message);
+
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const message = input.value.trim();
+
+        if (!message || sendButton.disabled) return;
+
+        addMessage(message, "user");
+
+        input.value = "";
+        sendButton.disabled = true;
+        typing.style.display = "block";
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    message: message
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const data = await response.json();
+
+            addMessage(data.reply, "assistant");
+
+        } catch (error) {
+            addMessage(
+                "Sorry, something went wrong. Please try again.",
+                "assistant"
+            );
+
+            console.error(error);
+
+        } finally {
+            typing.style.display = "none";
+            sendButton.disabled = false;
+            input.focus();
+        }
+    }
+
+    input.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>

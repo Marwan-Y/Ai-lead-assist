@@ -38,50 +38,62 @@ Reply briefly and politely. Never invent prices or stock.
 If you don't know, say a team member will follow up, When a customer gives their name and phone number and email, save them with save_lead.."""
 
 def ask_ai(message, chat_id):
-    try:
-        # 1. get previous conversation history
-        history = get_chat_history(chat_id)
+    from database import save_chat
 
-        # 2. convert history to gemini messages format
-        contents = []
+    # 1. Get previous conversation history
+    history = get_chat_history(chat_id)
 
-        for item in history:
-            contents.append(
-                types.Content(
-                    role = item["role"],
-                    parts = [types.Part.from_text(text=item["content"])]
-                )
-            )
+    # 2. Convert database history into Gemini format
+    contents = []
 
-        # 3. add the new message to the contents
+    for item in history:
+        role = item["role"]
+
+        # Gemini uses "model", not "assistant"
+        if role == "assistant":
+            role = "model"
+
         contents.append(
             types.Content(
-                role = "user",
-                parts = [types.Part.from_text(text=message)]
+                role=role,
+                parts=[
+                    types.Part.from_text(text=item["content"])
+                ]
             )
         )
 
-        # 4. call the gemini API
+    # 3. Add and save the new user message
+    contents.append(
+        types.Content(
+            role="user",
+            parts=[
+                types.Part.from_text(text=message)
+            ]
+        )
+    )
+
+    save_chat(chat_id, "user", message)
+
+    # 4. Ask Gemini
+    try:
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=contents,
-            config = types.GenerateContentConfig(
-                system_instruction = RULES,
-                tools = [save_lead]
+            config=types.GenerateContentConfig(
+                system_instruction=RULES,
+                tools=[save_lead]
             ),
         )
 
-        reply = response.text
+        reply = response.text or "Sorry, I couldn't generate a response."
 
-        # 5. save the new message and the reply to the database
-        from database import save_chat
-        save_chat(chat_id, "user", message)
-        save_chat(chat_id, "assistant", reply)
-
-        return reply
     except errors.APIError:
-        return "Sorry, I'm busy right now. A team member will follow up with you soon."
-    
+        reply = "Sorry, I'm busy right now. A team member will follow up with you soon."
+
+    # 5. Save the AI response
+    save_chat(chat_id, "assistant", reply)
+
+    return reply
 
 
 if __name__ == "__main__":

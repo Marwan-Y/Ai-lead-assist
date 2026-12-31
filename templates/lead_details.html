@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Lead #{{ lead.id }} | AI Leads Assistant{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">LEAD RECORD</p>
+        <h1>Lead details</h1>
+        <p class="muted">Full information for lead <span class="id-chip">#{{ lead.id }}</span></p>
+    </div>
+    <a class="button button-secondary" href="/leads">← Back to leads</a>
+</div>
+
+<div class="detail-layout">
+    <section class="panel detail-card">
+        <div class="detail-header">
+            <div class="avatar">{{ lead.name[:1]|upper }}</div>
+            <div><h2>{{ lead.name }}</h2><p class="muted">Lead #{{ lead.id }}</p></div>
+        </div>
+        <div class="detail-list">
+            <div class="detail-row"><span>Name</span><strong>{{ lead.name }}</strong></div>
+            <div class="detail-row"><span>Email</span><strong><a href="mailto:{{ lead.email }}">{{ lead.email }}</a></strong></div>
+            <div class="detail-row"><span>Phone</span><strong><a href="tel:{{ lead.phone }}">{{ lead.phone }}</a></strong></div>
+            <div class="detail-row message-detail"><span>Message</span><p>{{ lead.message }}</p></div>
+        </div>
+    </section>
+    <aside class="panel tip-card">
+        <span class="tip-icon">✦</span>
+        <h3>Lead record</h3>
+        <p>This information is stored in your local SQLite database.</p>
+        <a class="button button-secondary full-button" href="/docs" target="_blank" rel="noopener">Open API documentation ↗</a>
+    </aside>
+</div>
+{% endblock %}

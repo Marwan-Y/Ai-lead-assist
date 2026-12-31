@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Search results | AI Leads Assistant{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">DATABASE / SEARCH</p>
+        <h1>Search results</h1>
+        <p class="muted">Results for <strong class="dark-text">“{{ search_name }}”</strong></p>
+    </div>
+    <a class="button button-secondary" href="/leads">← Back to leads</a>
+</div>
+
+<form class="search-bar" action="/leads/search" method="get">
+    <span class="search-symbol">⌕</span>
+    <input type="search" name="name" value="{{ search_name }}" placeholder="Search leads by name..." aria-label="Search leads by name">
+    <button class="button button-primary" type="submit">Search</button>
+</form>
+
+<div class="panel table-panel">
+    <div class="panel-heading"><h2>Matches</h2><span class="count-pill">{{ leads|length }} found</span></div>
+    {% if leads %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Message</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for lead in leads %}
+                <tr>
+                    <td><span class="id-chip">#{{ lead.id }}</span></td>
+                    <td><a class="lead-name" href="/leads/{{ lead.id }}">{{ lead.name }}</a></td>
+                    <td>{{ lead.email }}</td>
+                    <td>{{ lead.phone }}</td>
+                    <td class="message-cell">{{ lead.message }}</td>
+                    <td><a class="row-action" href="/leads/{{ lead.id }}">Open →</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="empty-state"><span class="empty-icon">⌕</span><h3>No matching leads</h3><p>Try another name or check the spelling.</p><a class="button button-secondary" href="/leads">View all leads</a></div>
+    {% endif %}
+</div>
+{% endblock %}
