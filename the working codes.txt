@@ -1,0 +1,10 @@
+cloudflare tunnel for online usage when my laptop is the server
+
+cloudflared tunnel --url http://localhost:8000
+
+fastapi dev main.py 
+
+
+-----------------------------------------------------
+
+open it with render when it is working and ditch the cloud tunnel

@@ -328,12 +328,17 @@
 
 <script>
     // Give each browser its own conversation ID.
-    let chatId = localStorage.getItem("marwan_chat_id");
+   let chatId = localStorage.getItem("marwan_chat_id");
 
-    if (!chatId) {
-        chatId = crypto.randomUUID();
-        localStorage.setItem("marwan_chat_id", chatId);
-    }
+if (!chatId) {
+    chatId = (
+        window.crypto && crypto.randomUUID
+            ? crypto.randomUUID()
+            : "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2)
+    );
+
+    localStorage.setItem("marwan_chat_id", chatId);
+}
 
     const messages = document.getElementById("messages");
     const input = document.getElementById("messageInput");
