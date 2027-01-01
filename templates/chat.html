@@ -360,6 +360,20 @@ if (!chatId) {
         messages.scrollTop = messages.scrollHeight;
     }
 
+    async function loadHistory() {
+        try {
+            const response = await fetch(`/chat/history?chat_id=${encodeURIComponent(chatId)}`);
+            if (!response.ok) return;
+
+            const data = await response.json();
+            for (const item of (data.messages || [])) {
+                addMessage(item.content, item.role === "user" ? "user" : "assistant");
+            }
+        } catch (error) {
+            console.error("Failed to load chat history:", error);
+        }
+    }
+
     async function sendMessage() {
         const message = input.value.trim();
 
@@ -413,7 +427,8 @@ if (!chatId) {
             sendMessage();
         }
     });
-</script>
 
+    loadHistory();
+</script>
 </body>
 </html>

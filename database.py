@@ -85,3 +85,51 @@ run_sql("""
     CREATE INDEX IF NOT EXISTS idx_leads_chat_id
     ON leads(chat_id)
 """)
+
+
+def _normalize_phone(phone: str | None) -> str:
+    if not phone:
+        return ""
+    return "".join(ch for ch in phone if ch.isdigit())
+
+
+def _normalize_email(email: str | None) -> str:
+    if not email:
+        return ""
+    return email.strip().lower()
+
+
+def find_lead_by_contact(phone: str | None = None, email: str | None = None):
+    """Look up a returning lead strictly by verified phone or email (never by first name)."""
+    norm_phone = _normalize_phone(phone)
+    norm_email = _normalize_email(email)
+
+    if norm_phone:
+        rows = run_sql(
+            """
+            SELECT id, name, email, phone, message, chat_id
+            FROM leads
+            WHERE regexp_replace(COALESCE(phone, ''), '[^0-9]', '', 'g') = %s
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (norm_phone,),
+        )
+        if rows:
+            return rows[0]
+
+    if norm_email:
+        rows = run_sql(
+            """
+            SELECT id, name, email, phone, message, chat_id
+            FROM leads
+            WHERE LOWER(TRIM(COALESCE(email, ''))) = %s
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (norm_email,),
+        )
+        if rows:
+            return rows[0]
+
+    return None

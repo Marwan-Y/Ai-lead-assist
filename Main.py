@@ -1,6 +1,6 @@
 from pathlib import Path
 import uuid
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -11,6 +11,7 @@ import base64
 import os
 import secrets
 from fastapi.responses import Response
+from database import get_chat_history
 
 # Testing persistent Neon database
 
@@ -201,3 +202,8 @@ def chat(chat_message: ChatMessage):
     chat_id = (chat_message.chat_id or "").strip() or str(uuid.uuid4())
     reply = ask_ai(message, chat_id)
     return {"chat_id": chat_id, "reply": reply}
+
+@app.get("/chat/history")
+def chat_history(chat_id: str = Query(..., min_length=1)):
+    messages = get_chat_history(chat_id, limit=30)
+    return {"chat_id": chat_id, "messages": messages}

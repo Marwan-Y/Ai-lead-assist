@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 import httpx
-from database import run_sql, get_chat_history
+from database import run_sql, get_chat_history, find_lead_by_contact
 
 load_dotenv()
 client = genai.Client()
@@ -70,6 +70,22 @@ def save_lead(name: str, email: str, phone: str, message: str, chat_id: str = ""
     return {"status": "saved"}
 
 
+
+def lookup_lead(phone: str = "", email: str = ""):
+    """Looks up an existing customer strictly by phone number or email address."""
+    lead = find_lead_by_contact(phone=phone or None, email=email or None)
+    if not lead:
+        return {"found": False}
+    return {
+        "found": True,
+        "name": lead["name"],
+        "phone": lead["phone"],
+        "email": lead["email"],
+        "last_message": lead["message"],
+    }
+
+
+
 RULES = """You are the assistant for Marwan Auto Parts, a car parts shop.
 Reply briefly and politely. Never invent prices or stock.
 If you don't know, say a team member will follow up.
@@ -87,6 +103,10 @@ LANGUAGE RULES:
 - Never switch to Arabic unless the customer uses Arabic first or explicitly requests Arabic.
 - Keep the language natural, professional, and consistent.
 - if the customer writes a letter in english, respond in English. If they write in Arabic, respond in Arabic. If they switch languages, follow their latest language.
+RETURNING CUSTOMER RULES:
+- Never look up or assume a returning customer by first name alone.
+- Only confirm a saved profile if lookup_lead finds a match by phone number or email, or if the customer provided it in the current conversation.
+
 """
 
 
@@ -137,7 +157,7 @@ def ask_ai(message, chat_id):
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=RULES,
-                tools=[save_lead_for_session],
+                tools=[save_lead_for_session, lookup_lead],
             ),
         )
 
