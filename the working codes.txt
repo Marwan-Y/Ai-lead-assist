@@ -10,7 +10,7 @@ fastapi dev main.py
 open it with render when it is working and ditch the cloud tunnel
 
 
-
+telegram token: 9260985026:AAGUqSnVH2O_eAsVxgOn-fgpyedCF7IcFnY
 
 
 """
