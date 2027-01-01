@@ -86,6 +86,7 @@ LANGUAGE RULES:
 - If the customer switches languages, follow their latest language.
 - Never switch to Arabic unless the customer uses Arabic first or explicitly requests Arabic.
 - Keep the language natural, professional, and consistent.
+- if the customer writes a letter in english, respond in English. If they write in Arabic, respond in Arabic. If they switch languages, follow their latest language.
 """
 
 
