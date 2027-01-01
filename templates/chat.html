@@ -325,14 +325,19 @@
 <footer>
     © 2026 Marwan Auto Parts. All rights reserved.
 </footer>
-
 <script>
- // Give each browser/visit its own fresh conversation ID (no localStorage persistence).
-const chatId = (
-    window.crypto && typeof window.crypto.randomUUID === "function"
-        ? window.crypto.randomUUID()
-        : "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2)
-);
+// Give each browser its own conversation ID.
+let chatId = localStorage.getItem("marwan_chat_id");
+
+if (!chatId) {
+    chatId = (
+        window.crypto && typeof window.crypto.randomUUID === "function"
+            ? window.crypto.randomUUID()
+            : "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2)
+    );
+
+    localStorage.setItem("marwan_chat_id", chatId);
+}
 
     const messages = document.getElementById("messages");
     const input = document.getElementById("messageInput");

@@ -191,7 +191,6 @@ def new_chat_session():
 
 
 
-
 @app.post("/chat")
 def chat(chat_message: ChatMessage):
     message = (chat_message.message or "").strip()
