@@ -10,27 +10,38 @@ from database import run_sql, get_chat_history
 load_dotenv()
 client = genai.Client()
 
+
+
 def save_lead(name: str, email: str, phone: str, message: str):
     """Saves a lead to the database."""
     print("save_lead was called:", name, email, phone, message)
 
-    # 1. save to the database
+    # 1. Save to the database
     run_sql(
         "INSERT INTO leads (name, email, phone, message) VALUES (?, ?, ?, ?)",
         (name, email, phone, message),
     )
 
-    # 2. then tell n8n
+    # 2. Notify Activepieces
     try:
-        httpx.post(
-            os.environ["N8N_WEBHOOK_URL"],
-            json={"name": name, "email": email, "phone": phone, "message": message},
-            timeout=10,
-        ).raise_for_status()
-    except (httpx.HTTPError, KeyError) as error:
-        print("n8n alert failed:", error)
+        response = httpx.post(
+            "https://cloud.activepieces.com/api/v1/webhooks/O1F33SBhMQXAW0mA8Mgxm",
+            json={
+                "name": name,
+                "email": email,
+                "phone": phone,
+                "message": message
+            },
+            timeout=15,
+        )
+        response.raise_for_status()
+        print("Activepieces notification sent:", response.status_code)
+
+    except httpx.HTTPError as error:
+        print("Activepieces alert failed:", error)
 
     return {"status": "saved"}
+
 
 
 RULES = """You are the assistant for Marwan Auto Parts, a car parts shop.
@@ -95,6 +106,3 @@ def ask_ai(message, chat_id):
 
     return reply
 
-
-if __name__ == "__main__":
-    print(ask_ai("Hey"))
