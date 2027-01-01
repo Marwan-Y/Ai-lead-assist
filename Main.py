@@ -1,4 +1,5 @@
 from pathlib import Path
+import uuid
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -52,7 +53,7 @@ class MessageUpdate(BaseModel):
 
 
 class ChatMessage(BaseModel):
-    chat_id: str
+    chat_id: str | None = None
     message: str
 
 
@@ -184,8 +185,20 @@ def update_message(lead_id: int, update: MessageUpdate):
     return {"updated": find_lead(lead_id)}
 
 
+@app.post("/chat/new")
+def new_chat_session():
+    return {"chat_id": str(uuid.uuid4())}
+
+
+
+
 @app.post("/chat")
 def chat(chat_message: ChatMessage):
-    reply = ask_ai(chat_message.message, chat_message.chat_id)
-    return {"reply": reply}
+    message = (chat_message.message or "").strip()
+    if not message:
+        raise HTTPException(status_code=400, detail="message is required")
 
+    # لو الفرونت مبعتش chat_id، ولّد واحد جديد للجلسة الحالية فقط
+    chat_id = (chat_message.chat_id or "").strip() or str(uuid.uuid4())
+    reply = ask_ai(message, chat_id)
+    return {"chat_id": chat_id, "reply": reply}

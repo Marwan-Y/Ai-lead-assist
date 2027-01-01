@@ -327,18 +327,12 @@
 </footer>
 
 <script>
-    // Give each browser its own conversation ID.
-   let chatId = localStorage.getItem("marwan_chat_id");
-
-if (!chatId) {
-    chatId = (
-        window.crypto && crypto.randomUUID
-            ? crypto.randomUUID()
-            : "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2)
-    );
-
-    localStorage.setItem("marwan_chat_id", chatId);
-}
+ // Give each browser/visit its own fresh conversation ID (no localStorage persistence).
+const chatId = (
+    window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : "chat-" + Date.now() + "-" + Math.random().toString(36).slice(2)
+);
 
     const messages = document.getElementById("messages");
     const input = document.getElementById("messageInput");
@@ -396,7 +390,7 @@ if (!chatId) {
 
         } catch (error) {
             addMessage(
-                "Sorry, something went wrong. Please try again.",
+                "معلش حصل خطأ، جرب تاني بعد شوية.",
                 "assistant"
             );
 

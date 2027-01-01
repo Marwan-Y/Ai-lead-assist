@@ -1,4 +1,3 @@
-
 import os
 import psycopg
 from psycopg.rows import dict_row
@@ -14,8 +13,6 @@ if not DATABASE_URL:
 
 def run_sql(sql, values=()):
     """Execute SQL against Neon PostgreSQL and return rows when available."""
-
-    # Convert SQLite-style placeholders to PostgreSQL placeholders
     sql = sql.replace("?", "%s")
 
     with psycopg.connect(DATABASE_URL, row_factory=dict_row) as db:
@@ -58,8 +55,15 @@ run_sql("""
         name TEXT NOT NULL,
         email TEXT NOT NULL,
         phone TEXT NOT NULL,
-        message TEXT NOT NULL
+        message TEXT NOT NULL,
+        chat_id TEXT
     )
+""")
+
+# لو الجدول كان موجود من قبل بدون عمود chat_id
+run_sql("""
+    ALTER TABLE leads
+    ADD COLUMN IF NOT EXISTS chat_id TEXT
 """)
 
 run_sql("""
@@ -67,11 +71,17 @@ run_sql("""
         id BIGSERIAL PRIMARY KEY,
         chat_id TEXT NOT NULL,
         role TEXT NOT NULL,
-        content TEXT NOT NULL
+        content TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
 """)
 
 run_sql("""
     CREATE INDEX IF NOT EXISTS idx_chat_history
     ON conversation_history(chat_id)
+""")
+
+run_sql("""
+    CREATE INDEX IF NOT EXISTS idx_leads_chat_id
+    ON leads(chat_id)
 """)
